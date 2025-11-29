@@ -1,0 +1,118 @@
+@baseUrl = http://localhost:5051
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NjQ0NTAwODcsImlzcyI6IlRlY2hIaXZlU29sdXRpb25zIiwiYXVkIjoiVGVjaEhpdmVTb2x1dGlvbnNVc2VycyJ9.MVVdNChSYHUzY6uIdawCLxpn6PCofi6JCsbI9Au4Ogs
+
+
+###
+//Get a token
+POST {{baseUrl}}/api/auth/login
+
+
+
+# Test Invalid/Missing Tokens
+# Missing token → 401 Unauthorized with "Token is missing."
+
+# Invalid token → 401 Unauthorized with "Invalid token."
+###
+//no token provided, unauthorized response expected
+GET {{baseUrl}}/api/users
+
+
+
+
+//Invalid Token – Unauthorized
+### Get all users with invalid token
+GET {{baseUrl}}/api/users
+Authorization: Bearer invalidtoken123
+// Expected response :
+//json
+//{ "error": "Unauthorized. Invalid token." }
+
+
+###
+### Get all users
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{token}}
+
+
+Trigger Exception – Bad Data
+http
+### Create user with invalid data (triggers error handling)
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstName": "",
+  "lastName": "",
+  "email": "not-an-email"
+}
+
+### Create a valid user
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane@corp.com",
+  "department": "HR"
+}
+
+### Create a valid second user
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstName": "User2",
+  "lastName": "lastname",
+  "email": "user2@corp.com",
+  "department": "HR"
+}
+###
+
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstName": "User3",
+  "lastName": "lastname",
+  "email": "user3@corp.com",
+  "department": "IT"
+}
+
+//Test: update user 3 last name, expected return is 204
+###
+PUT  {{baseUrl}}/api/users/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 3,
+  "firstName": "User3",
+  "lastName": "user lastname",
+  "email": "user3@corp.com",
+  "department": "IT"
+}
+
+//Test : Delete third user
+###
+DELETE  {{baseUrl}}/api/users/3
+Authorization: Bearer {{token}}
+
+
+
+# Logging Middleware Verification
+# Every request should produce console logs like:
+
+# Code
+# [Request] GET /api/users
+# [Response] GET /api/users => 200
+# or
+
+# Code
+# [Request] POST /api/users
+# [Response] POST /api/users => 401
+
